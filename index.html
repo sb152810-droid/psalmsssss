@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Псалми за 3 дні</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --tg-theme-bg-color: #ffffff;
+      --tg-theme-text-color: #222222;
+      --tg-theme-hint-color: #999999;
+      --tg-theme-link-color: #2481cc;
+      --tg-theme-button-color: #2481cc;
+      --tg-theme-button-text-color: #ffffff;
+      --tg-theme-secondary-bg-color: #f1f1f1;
+      --tg-theme-header-bg-color: #ffffff;
+      --tg-theme-accent-text-color: #2481cc;
+      --tg-theme-section-bg-color: #ffffff;
+      --tg-theme-section-header-text-color: #6d6d6d;
+      --tg-theme-subtitle-text-color: #999999;
+      --tg-theme-destructive-text-color: #d32f2f;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      padding: 16px;
+      padding-bottom: 40px;
+      min-height: 100vh;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--tg-theme-text-color);
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: var(--tg-theme-hint-color);
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--tg-theme-secondary-bg-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: var(--tg-theme-text-color);
+    }
+
+    /* Progress bar */
+    .progress-wrapper {
+      margin-bottom: 16px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--tg-theme-hint-color);
+      margin-bottom: 6px;
+    }
+
+    .progress-bar-bg {
+      height: 10px;
+      background: var(--tg-theme-secondary-bg-color);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--tg-theme-button-color);
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+
+    /* Timer */
+    .timer-display {
+      font-size: 48px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 2px;
+      margin: 8px 0 16px;
+      color: var(--tg-theme-text-color);
+    }
+
+    .timer-display.warning {
+      color: var(--tg-theme-destructive-text-color);
+    }
+
+    .timer-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border: none;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      font-family: inherit;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+      opacity: 0.85;
+    }
+
+    .btn-primary {
+      background: var(--tg-theme-button-color);
+      color: var(--tg-theme-button-text-color);
+    }
+
+    .btn-secondary {
+      background: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      border: 1px solid rgba(128, 128, 128, 0.25);
+    }
+
+    /* Checkboxes */
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+      cursor: pointer;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .task-item:first-child {
+      padding-top: 0;
+    }
+
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--tg-theme-hint-color);
+      margin-top: 2px;
+      cursor: pointer;
+      position: relative;
+      transition: background 0.2s, border-color 0.2s;
+      background: transparent;
+    }
+
+    .task-checkbox:checked {
+      background: var(--tg-theme-button-color);
+      border-color: var(--tg-theme-button-color);
+    }
+
+    .task-checkbox:checked::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 3px;
+      width: 6px;
+      height: 11px;
+      border: solid var(--tg-theme-button-text-color);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+    }
+
+    .task-text {
+      font-size: 15px;
+      line-height: 1.45;
+      color: var(--tg-theme-text-color);
+      flex: 1;
+    }
+
+    .task-text.done {
+      text-decoration: line-through;
+      color: var(--tg-theme-hint-color);
+    }
+
+    .task-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      background: var(--tg-theme-button-color);
+      color: var(--tg-theme-button-text-color);
+      white-space: nowrap;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .task-badge.evening {
+      background: rgba(128, 128, 128, 0.25);
+      color: var(--tg-theme-text-color);
+    }
+
+    /* Accordion */
+    .accordion {
+      margin-bottom: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--tg-theme-bg-color);
+      border: 1px solid rgba(128, 128, 128, 0.15);
+    }
+
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--tg-theme-text-color);
+      user-select: none;
+      transition: background 0.15s;
+    }
+
+    .accordion-header:active {
+      background: var(--tg-theme-secondary-bg-color);
+    }
+
+    .accordion-arrow {
+      font-size: 12px;
+      color: var(--tg-theme-hint-color);
+      transition: transform 0.25s;
+    }
+
+    .accordion.open .accordion-arrow {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 16px 16px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--tg-theme-text-color);
+    }
+
+    .accordion.open .accordion-body {
+      display: block;
+    }
+
+    .psalm-block {
+      margin-bottom: 14px;
+    }
+
+    .psalm-block:last-child {
+      margin-bottom: 0;
+    }
+
+    .psalm-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--tg-theme-hint-color);
+      margin-bottom: 6px;
+    }
+
+    .verse {
+      margin-bottom: 6px;
+    }
+
+    .verse-num {
+      font-weight: 700;
+      color: var(--tg-theme-link-color);
+      margin-right: 4px;
+      font-size: 13px;
+      vertical-align: super;
+    }
+
+    /* Reminder section */
+    .reminder-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+    }
+
+    .reminder-row:last-child {
+      border-bottom: none;
+    }
+
+    .reminder-label {
+      font-size: 15px;
+      color: var(--tg-theme-text-color);
+    }
+
+    input[type="time"] {
+      background: var(--tg-theme-bg-color);
+      color: var(--tg-theme-text-color);
+      border: 1px solid rgba(128, 128, 128, 0.3);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--tg-theme-hint-color);
+      margin-top: 8px;
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--tg-theme-button-color);
+      color: var(--tg-theme-button-text-color);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      z-index: 999;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 20px 0 10px;
+      color: var(--tg-theme-text-color);
+    }
+
+    .section-title:first-child {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>📖 Псалми за 3 дні</h1>
+    <p class="subtitle">Псалом 22 та Псалом 36 · 30 хв/день (15+15)</p>
+
+    <!-- Progress -->
+    <div class="progress-wrapper">
+      <div class="progress-label">
+        <span>Загальний прогрес</span>
+        <span id="progressText">0 / 6</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <!-- Timer -->
+    <div class="card">
+      <div class="card-title">⏱ Таймер 15 хвилин</div>
+      <div class="timer-display" id="timerDisplay">15:00</div>
+      <div class="timer-buttons">
+        <button class="btn btn-primary" id="timerStartBtn">Старт</button>
+        <button class="btn btn-secondary" id="timerResetBtn">Скинути</button>
+      </div>
+    </div>
+
+    <!-- Plan -->
+    <div class="card">
+      <div class="card-title">📋 План навчання</div>
+
+      <div class="section-title">День 1</div>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d1m" />
+        <span class="task-text" data-text-id="d1m">День (15 хв): Повторити Псалом 22 до ідеалу + вивчити Псалом 36 (вірші 1–7).</span>
+        <span class="task-badge">День</span>
+      </label>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d1e" />
+        <span class="task-text" data-text-id="d1e">Вечір (15 хв): Вивчити Псалом 36 (вірші 8–14) + з'єднати вірші 1–14 разом.</span>
+        <span class="task-badge evening">Вечір</span>
+      </label>
+
+      <div class="section-title">День 2</div>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d2m" />
+        <span class="task-text" data-text-id="d2m">День (15 хв): Повторити Псалом 36 (1–14) + вивчити вірші 15–21.</span>
+        <span class="task-badge">День</span>
+      </label>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d2e" />
+        <span class="task-text" data-text-id="d2e">Вечір (15 хв): Вивчити Псалом 36 (22–28) + прогнати 1–28 без зупинки.</span>
+        <span class="task-badge evening">Вечір</span>
+      </label>
+
+      <div class="section-title">День 3</div>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d3m" />
+        <span class="task-text" data-text-id="d3m">День (15 хв): Вивчити Псалом 36 (вірші 29–40).</span>
+        <span class="task-badge">День</span>
+      </label>
+      <label class="task-item">
+        <input type="checkbox" class="task-checkbox" data-id="d3e" />
+        <span class="task-text" data-text-id="d3e">Вечір (15 хв): Генеральний прогін Псалма 36 (1–40) + контрольна перевірка Псалма 22.</span>
+        <span class="task-badge evening">Вечір</span>
+      </label>
+    </div>
+
+    <!-- Psalms texts -->
+    <div class="card">
+      <div class="card-title">📜 Тексти псалмів (переклад І. Огієнка)</div>
+
+      <!-- Psalm 22 -->
+      <div class="accordion" id="accPs22">
+        <div class="accordion-header" data-target="accPs22">
+          <span>Псалом 22 (1–6) · «Господь — то мій Пастир»</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">Вірші 1–6</div>
+            <div class="verse"><span class="verse-num">1</span>Господь — то мій Пастир, тому я не потребую нічого.</div>
+            <div class="verse"><span class="verse-num">2</span>Він мене пасе на зеленій траві, до тихої води мене провадить,</div>
+            <div class="verse"><span class="verse-num">3</span>душу мою відживляє, ім'ям Своїм мене веде стежкою праведною.</div>
+            <div class="verse"><span class="verse-num">4</span>Хоч я піду долиною смертної тіні, не буду боятися злого, бо Ти зо мною, жезло Твоє й посох Твій — вони мене втішають.</div>
+            <div class="verse"><span class="verse-num">5</span>Ти накриваєш передо мною стіл при моїх ворогах, намащуєш олією мою голову, моя чаша — понад край.</div>
+            <div class="verse"><span class="verse-num">6</span>Тільки добро й милість будуть мене супроводити по всі дні мого життя, і я буду жити в домі Господньому навіки!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Psalm 36 part 1 -->
+      <div class="accordion" id="accPs36a">
+        <div class="accordion-header" data-target="accPs36a">
+          <span>Псалом 36 (1–7) · «Не розпалюйся гнівом на злочинців»</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">День 1 · День (вірші 1–7)</div>
+            <div class="verse"><span class="verse-num">1</span>Не розпалюйся гнівом на злочинців, не заздри тим, хто чинить беззаконня,</div>
+            <div class="verse"><span class="verse-num">2</span>бо вони, як трава, скоро зів'януть, і як зелень трав'яна, пов'януть.</div>
+            <div class="verse"><span class="verse-num">3</span>Надійся на Господа й чини добро, і будеш жити на землі й пастися безпечно.</div>
+            <div class="verse"><span class="verse-num">4</span>Тішся Господом, і Він дасть тобі бажання твого серця.</div>
+            <div class="verse"><span class="verse-num">5</span>Віддай Господеві дорогу свою, надійся на Нього, і Він допоможе,</div>
+            <div class="verse"><span class="verse-num">6</span>і виведе, як світло, правду твою, і справедливість твою — як полудень.</div>
+            <div class="verse"><span class="verse-num">7</span>Замовкни перед Господом і чекай на Нього, не розпалюйся гнівом на того, хто щасливий у дорозі своїй, на людину, що чинить злочин.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Psalm 36 part 2 -->
+      <div class="accordion" id="accPs36b">
+        <div class="accordion-header" data-target="accPs36b">
+          <span>Псалом 36 (8–14)</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">День 1 · Вечір (вірші 8–14)</div>
+            <div class="verse"><span class="verse-num">8</span>Перестань гніватись і залиши лють, не розпалюйся гнівом, щоб не чинити зла,</div>
+            <div class="verse"><span class="verse-num">9</span>бо злочинці будуть винищені, а ті, що надіються на Господа, — вони землю успадкують.</div>
+            <div class="verse"><span class="verse-num">10</span>Ще трохи — і не буде безбожного, і поглянеш на місце його — і нема його,</div>
+            <div class="verse"><span class="verse-num">11</span>а покірні землю успадкують, і будуть тішитися миром великим.</div>
+            <div class="verse"><span class="verse-num">12</span>Злочинець підстерігає праведного і скрегоче на нього зубами своїми,</div>
+            <div class="verse"><span class="verse-num">13</span>але Господь сміється з нього, бо бачить, що приходить день його.</div>
+            <div class="verse"><span class="verse-num">14</span>Злочинці виймають меча й натягують лука свого, щоб повалити бідного й убогого, щоб заколоти тих, хто прямий у дорозі.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Psalm 36 part 3 -->
+      <div class="accordion" id="accPs36c">
+        <div class="accordion-header" data-target="accPs36c">
+          <span>Псалом 36 (15–21)</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">День 2 · День (вірші 15–21)</div>
+            <div class="verse"><span class="verse-num">15</span>Меч їхній увійде в їхнє ж власне серце, і луки їхні поламаються.</div>
+            <div class="verse"><span class="verse-num">16</span>Краще мало праведного, ніж багатство багатьох безбожних,</div>
+            <div class="verse"><span class="verse-num">17</span>бо рамена безбожних поламаються, а Господь підтримує праведних.</div>
+            <div class="verse"><span class="verse-num">18</span>Господь знає дні непорочних, і спадщина їхня буде навіки,</div>
+            <div class="verse"><span class="verse-num">19</span>вони не посоромляться в лиху годину, і в дні голоду будуть ситі.</div>
+            <div class="verse"><span class="verse-num">20</span>А безбожні загинуть, і вороги Господні, як краса луки, зникнуть, як дим зникають.</div>
+            <div class="verse"><span class="verse-num">21</span>Безбожний позичає й не віддає, а праведний милує й дає.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Psalm 36 part 4 -->
+      <div class="accordion" id="accPs36d">
+        <div class="accordion-header" data-target="accPs36d">
+          <span>Псалом 36 (22–28)</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">День 2 · Вечір (вірші 22–28)</div>
+            <div class="verse"><span class="verse-num">22</span>Ті, кого Він благословить, землю успадкують, а кого прокляне, — будуть винищені.</div>
+            <div class="verse"><span class="verse-num">23</span>Господь зміцнює стопи людини, і дорога її Йому до вподоби.</div>
+            <div class="verse"><span class="verse-num">24</span>Коли вона впаде, то не буде повалена, бо Господь підтримує її руку.</div>
+            <div class="verse"><span class="verse-num">25</span>Я був молодий і постарів, і не бачив праведного, щоб був покинутий, ані нащадків його, щоб просили хліба.</div>
+            <div class="verse"><span class="verse-num">26</span>Він щодня милує й позичає, і потомство його благословенне.</div>
+            <div class="verse"><span class="verse-num">27</span>Ухиляйся від зла й чини добро, і будеш жити навіки,</div>
+            <div class="verse"><span class="verse-num">28</span>бо Господь любить правосуддя і не покидає Своїх святих; вони навіки збережені, а потомство безбожних винищене.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Psalm 36 part 5 -->
+      <div class="accordion" id="accPs36e">
+        <div class="accordion-header" data-target="accPs36e">
+          <span>Псалом 36 (29–40)</span>
+          <span class="accordion-arrow">▼</span>
+        </div>
+        <div class="accordion-body">
+          <div class="psalm-block">
+            <div class="psalm-block-title">День 3 · День (вірші 29–40)</div>
+            <div class="verse"><span class="verse-num">29</span>Праведні землю успадкують і будуть жити на ній навіки.</div>
+            <div class="verse"><span class="verse-num">30</span>Уста праведного говорять мудрість, і язик його промовляє правосуддя.</div>
+            <div class="verse"><span class="verse-num">31</span>Закон Бога його — в серці його, і стопи його не спіткнуться.</div>
+            <div class="verse"><span class="verse-num">32</span>Безбожний підстерігає праведного і шукає, щоб його вбити,</div>
+            <div class="verse"><span class="verse-num">33</span>але Господь не залишить його в руці його і не визнає його винним, коли судитиме.</div>
+            <div class="verse"><span class="verse-num">34</span>Надійся на Господа й держися дороги Його, і Він піднесе тебе, щоб ти успадкував землю; побачиш загибель безбожних.</div>
+            <div class="verse"><span class="verse-num">35</span>Я бачив безбожного, що лютував і розростався, як розкішне дерево,</div>
+            <div class="verse"><span class="verse-num">36</span>але він проминув — і нема його; шукав я його — і не знайшов.</div>
+            <div class="verse"><span class="verse-num">37</span>Будь непорочний і чини правду, бо людині мирній є майбутнє.</div>
+            <div class="verse"><span class="verse-num">38</span>А злочинці всі винищені будуть, майбутнє безбожних загине.</div>
+            <div class="verse"><span class="verse-num">39</span>Спасіння праведних — від Господа, Він їхня сила в час скорботи.</div>
+            <div class="verse"><span class="verse-num">40</span>Господь допомагає їм і визволяє їх, визволяє від безбожних і спасає їх, бо вони надіються на Нього.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reminders -->
+    <div class="card">
+      <div class="card-title">🔔 Нагадування</div>
+      <div class="reminder-row">
+        <span class="reminder-label">Денне нагадування</span>
+        <input type="time" id="morningTime" value="09:00" />
+      </div>
+      <div class="reminder-row">
+        <span class="reminder-label">Вечірнє нагадування</span>
+        <input type="time" id="eveningTime" value="20:00" />
+      </div>
+      <button class="btn btn-primary" id="saveRemindersBtn" style="margin-top: 12px; width: 100%;">
+        Налаштувати нагадування
+      </button>
+      <p class="hint">Натисніть кнопку, щоб надіслати вибраний час боту. Бот надсилатиме нагадування у вибрані години.</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+      function haptic(type) {
+        try {
+          if (tg && tg.HapticFeedback) {
+            if (type === 'selection') {
+              tg.HapticFeedback.selectionChanged();
+            } else if (type === 'impact') {
+              tg.HapticFeedback.impactOccurred('light');
+            } else if (type === 'success') {
+              tg.HapticFeedback.notificationOccurred('success');
+            } else if (type === 'warning') {
+              tg.HapticFeedback.notificationOccurred('warning');
+            }
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(t._timeout);
+        t._timeout = setTimeout(() => t.classList.remove('show'), 2200);
+      }
+
+      // Init Telegram WebApp
+      if (tg) {
+        tg.ready();
+        tg.expand();
+        try {
+          tg.setHeaderColor('secondary_bg_color');
+          tg.setBackgroundColor('bg_color');
+        } catch (e) {}
+      }
+
+      // ====== PROGRESS / CHECKBOXES ======
+      const STORAGE_KEY = 'psalms_progress_v1';
+      const checkboxIds = ['d1m', 'd1e', 'd2m', 'd2e', 'd3m', 'd3e'];
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveProgress(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let progressState = loadProgress();
+
+      function updateProgressUI() {
+        let done = 0;
+        checkboxIds.forEach((id) => {
+          const cb = document.querySelector(`.task-checkbox[data-id="${id}"]`);
+          const text = document.querySelector(`.task-text[data-text-id="${id}"]`);
+          const isDone = !!progressState[id];
+          if (cb) cb.checked = isDone;
+          if (text) text.classList.toggle('done', isDone);
+          if (isDone) done++;
+        });
+
+        const total = checkboxIds.length;
+        const pct = Math.round((done / total) * 100);
+        document.getElementById('progressFill').style.width = pct + '%';
+        document.getElementById('progressText').textContent = `${done} / ${total}`;
+      }
+
+      document.querySelectorAll('.task-checkbox').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const id = cb.getAttribute('data-id');
+          progressState[id] = cb.checked;
+          saveProgress(progressState);
+          haptic('selection');
+          updateProgressUI();
+          if (cb.checked) haptic('success');
+        });
+      });
+
+      updateProgressUI();
+
+      // ====== ACCORDIONS ======
+      document.querySelectorAll('.accordion-header').forEach((header) => {
+        header.addEventListener('click', () => {
+          const targetId = header.getAttribute('data-target');
+          const acc = document.getElementById(targetId);
+          if (!acc) return;
+          acc.classList.toggle('open');
+          haptic('selection');
+        });
+      });
+
+      // ====== TIMER ======
+      const TIMER_SECONDS = 15 * 60;
+      let timeLeft = TIMER_SECONDS;
+      let timerInterval = null;
+      let timerRunning = false;
+
+      const display = document.getElementById('timerDisplay');
+      const startBtn = document.getElementById('timerStartBtn');
+      const resetBtn = document.getElementById('timerResetBtn');
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function renderTimer() {
+        display.textContent = formatTime(timeLeft);
+        display.classList.toggle('warning', timeLeft <= 60 && timeLeft > 0);
+      }
+
+      function tick() {
+        if (timeLeft > 0) {
+          timeLeft--;
+          renderTimer();
+          if (timeLeft === 0) {
+            stopTimer();
+            haptic('warning');
+            if (tg && tg.showAlert) {
+              tg.showAlert('⏰ Час вийшов! 15 хвилин завершено. Зробіть перерву або перейдіть до наступного завдання.');
+            } else {
+              showToast('⏰ Час вийшов!');
+            }
+          }
+        }
+      }
+
+      function startTimer() {
+        if (timerRunning) return;
+        if (timeLeft <= 0) timeLeft = TIMER_SECONDS;
+        timerRunning = true;
+        startBtn.textContent = 'Пауза';
+        timerInterval = setInterval(tick, 1000);
+        haptic('impact');
+      }
+
+      function stopTimer() {
+        timerRunning = false;
+        startBtn.textContent = 'Старт';
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+      }
+
+      function resetTimer() {
+        stopTimer();
+        timeLeft = TIMER_SECONDS;
+        renderTimer();
+        haptic('impact');
+      }
+
+      startBtn.addEventListener('click', () => {
+        if (timerRunning) {
+          stopTimer();
+          haptic('impact');
+        } else {
+          startTimer();
+        }
+      });
+
+      resetBtn.addEventListener('click', resetTimer);
+
+      renderTimer();
+
+      // ====== REMINDERS ======
+      const REMINDER_KEY = 'psalms_reminders_v1';
+      const morningInput = document.getElementById('morningTime');
+      const eveningInput = document.getElementById('eveningTime');
+      const saveBtn = document.getElementById('saveRemindersBtn');
+
+      // Load saved reminder times
+      try {
+        const saved = localStorage.getItem(REMINDER_KEY);
+        if (saved) {
+          const data = JSON.parse(saved);
+          if (data.morning) morningInput.value = data.morning;
+          if (data.evening) eveningInput.value = data.evening;
+        }
+      } catch (e) {}
+
+      saveBtn.addEventListener('click', () => {
+        const morning = morningInput.value || '09:00';
+        const evening = eveningInput.value || '20:00';
+
+        try {
+          localStorage.setItem(REMINDER_KEY, JSON.stringify({ morning, evening }));
+        } catch (e) {}
+
+        haptic('success');
+
+        const payload = {
+          action: 'set_reminders',
+          morning: morning,
+          evening: evening
+        };
+
+        if (tg && tg.sendData) {
+          try {
+            tg.sendData(JSON.stringify(payload));
+            showToast('✅ Час нагадувань надіслано боту');
+          } catch (e) {
+            showToast('⚠️ Не вдалося надіслати дані');
+          }
+        } else {
+          showToast('✅ Збережено локально');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
